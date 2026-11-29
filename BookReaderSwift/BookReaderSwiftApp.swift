@@ -118,6 +118,13 @@ struct BookReaderSwiftApp: App {
                     NotificationCenter.default.post(name: .decreaseFontSizeRequested, object: nil)
                 }
                 .keyboardShortcut("-", modifiers: .command)
+
+                Divider()
+
+                Button("Добавить закладку") {
+                    NotificationCenter.default.post(name: .addBookmarkRequested, object: nil)
+                }
+                .keyboardShortcut("d", modifiers: .command)
             }
         }
         .modelContainer(storeLoadResult.container)
