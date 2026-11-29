@@ -939,25 +939,27 @@ struct ContentView: View {
     private func importPDF(at url: URL) {
         isProcessingImport = true
         let needsSecurityScope = url.startAccessingSecurityScopedResource()
-        Task.detached(priority: .userInitiated) {
+        let context = modelContext
+        Task { @MainActor in
             defer {
                 if needsSecurityScope { url.stopAccessingSecurityScopedResource() }
+                isProcessingImport = false
             }
             do {
-                let data = try Data(contentsOf: url)
+                let data = try await Task.detached(priority: .userInitiated) {
+                    try Data(contentsOf: url)
+                }.value
                 let title = url.deletingPathExtension().lastPathComponent
-                await MainActor.run {
-                    let book = Book(title: title, format: .pdf, pdfData: data)
-                    modelContext.insert(book)
-                    saveContext()
+                let book = Book(title: title, format: .pdf, pdfData: data)
+                context.insert(book)
+                do {
+                    try context.save()
                     currentBook = book
-                    isProcessingImport = false
+                } catch {
+                    errorMessage = "Не удалось сохранить PDF: \(error.localizedDescription)"
                 }
             } catch {
-                await MainActor.run {
-                    errorMessage = "Не удалось импортировать PDF: \(error.localizedDescription)"
-                    isProcessingImport = false
-                }
+                errorMessage = "Не удалось импортировать PDF: \(error.localizedDescription)"
             }
         }
     }
@@ -965,26 +967,30 @@ struct ContentView: View {
     private func importPlainText(at url: URL, isMarkdown: Bool) {
         isProcessingImport = true
         let needsSecurityScope = url.startAccessingSecurityScopedResource()
-        Task.detached(priority: .userInitiated) {
+        let context = modelContext
+        Task { @MainActor in
             defer {
                 if needsSecurityScope { url.stopAccessingSecurityScopedResource() }
+                isProcessingImport = false
             }
             do {
-                let data = try Data(contentsOf: url)
-                let text = TextDecoding.decodeTextFile(data)
+                let data = try await Task.detached(priority: .userInitiated) {
+                    try Data(contentsOf: url)
+                }.value
+                let text = await Task.detached(priority: .userInitiated) {
+                    TextDecoding.decodeTextFile(data)
+                }.value
                 let title = url.deletingPathExtension().lastPathComponent
-                await MainActor.run {
-                    let book = Book(title: title, format: isMarkdown ? .md : .txt, content: text)
-                    modelContext.insert(book)
-                    saveContext()
+                let book = Book(title: title, format: isMarkdown ? .md : .txt, content: text)
+                context.insert(book)
+                do {
+                    try context.save()
                     currentBook = book
-                    isProcessingImport = false
+                } catch {
+                    errorMessage = "Не удалось сохранить файл: \(error.localizedDescription)"
                 }
             } catch {
-                await MainActor.run {
-                    errorMessage = "Не удалось импортировать файл: \(error.localizedDescription)"
-                    isProcessingImport = false
-                }
+                errorMessage = "Не удалось импортировать файл: \(error.localizedDescription)"
             }
         }
     }
@@ -992,32 +998,34 @@ struct ContentView: View {
     private func importEPUB(at url: URL) {
         isProcessingImport = true
         let needsSecurityScope = url.startAccessingSecurityScopedResource()
-        Task.detached(priority: .userInitiated) {
+        let context = modelContext
+        Task { @MainActor in
             defer {
                 if needsSecurityScope { url.stopAccessingSecurityScopedResource() }
+                isProcessingImport = false
             }
             do {
-                let data = try Data(contentsOf: url)
-                guard let parsed = EPUBParser.parse(data: data) else {
-                    await MainActor.run {
-                        errorMessage = "Не удалось разобрать EPUB-файл"
-                        isProcessingImport = false
-                    }
+                let data = try await Task.detached(priority: .userInitiated) {
+                    try Data(contentsOf: url)
+                }.value
+                let parsed = await Task.detached(priority: .userInitiated) {
+                    EPUBParser.parse(data: data)
+                }.value
+                guard let parsed else {
+                    errorMessage = "Не удалось разобрать EPUB-файл"
                     return
                 }
                 let title = parsed.title ?? url.deletingPathExtension().lastPathComponent
-                await MainActor.run {
-                    let book = Book(title: title, author: parsed.author, format: .epub, content: parsed.content, epubData: data)
-                    modelContext.insert(book)
-                    saveContext()
+                let book = Book(title: title, author: parsed.author, format: .epub, content: parsed.content, epubData: data)
+                context.insert(book)
+                do {
+                    try context.save()
                     currentBook = book
-                    isProcessingImport = false
+                } catch {
+                    errorMessage = "Не удалось сохранить EPUB: \(error.localizedDescription)"
                 }
             } catch {
-                await MainActor.run {
-                    errorMessage = "Не удалось импортировать EPUB: \(error.localizedDescription)"
-                    isProcessingImport = false
-                }
+                errorMessage = "Не удалось импортировать EPUB: \(error.localizedDescription)"
             }
         }
     }
