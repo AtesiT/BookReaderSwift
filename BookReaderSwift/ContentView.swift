@@ -1057,6 +1057,13 @@ struct ContentView: View {
     private func deleteBook(_ book: Book) {
         if currentBook?.persistentModelID == book.persistentModelID {
             currentBook = nil
+            lastMarkedBookID = nil
+        }
+        for bookmark in book.bookmarks {
+            modelContext.delete(bookmark)
+        }
+        if let session = book.readingSession {
+            modelContext.delete(session)
         }
         modelContext.delete(book)
         do {
