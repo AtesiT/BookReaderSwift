@@ -1023,13 +1023,14 @@ struct ContentView: View {
     }
 
     private func openBookmark(_ bookmark: Bookmark, in book: Book) {
-        book.lastProgress = bookmark.progress
+        let progress = min(max(bookmark.progress, 0), 1)
+        book.lastProgress = progress
         saveContext()
         if currentBook?.persistentModelID == book.persistentModelID {
             NotificationCenter.default.post(
                 name: .jumpToProgressRequested,
                 object: nil,
-                userInfo: ["progress": bookmark.progress]
+                userInfo: ["progress": progress]
             )
         } else {
             currentBook = book
