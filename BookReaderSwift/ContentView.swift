@@ -1767,6 +1767,7 @@ struct ReaderView: View {
 
     private func loadContent() async {
         isLoadingContent = true
+        pdfDocument = nil
         searchTask?.cancel()
         searchMatches = []
         matchesByParagraph = [:]
@@ -1956,6 +1957,7 @@ struct ReaderView: View {
 
             guard !Task.isCancelled else { return }
             await MainActor.run {
+                guard self.searchText == query else { return }
                 self.searchMatches = matches
                 self.matchesByParagraph = grouped
                 self.currentMatchIndex = 0
