@@ -1608,10 +1608,20 @@ struct ReaderView: View {
             guard !paragraphs.isEmpty else { return }
             isRestoringTextPosition = true
             let index = min(max(Int(Double(paragraphs.count) * progress), 0), paragraphs.count - 1)
-            withAnimation {
+
+            func attemptScroll(remainingAttempts: Int) {
+                guard remainingAttempts > 0 else { return }
                 scrollProxy?.scrollTo(index, anchor: .top)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                    attemptScroll(remainingAttempts: remainingAttempts - 1)
+                }
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                attemptScroll(remainingAttempts: 3)
+            }
+
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
                 isRestoringTextPosition = false
             }
         }
