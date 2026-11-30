@@ -1854,9 +1854,11 @@ struct ReaderView: View {
         guard viewportHeight > 0, contentHeight > 0 else { return }
         let scrollableHeight = contentHeight - viewportHeight
         if scrollableHeight <= 1 {
-            liveTextProgress = 1
-            book.lastProgress = 1
-            scheduleProgressSave()
+            if paragraphs.count <= 3, book.lastProgress < 1 {
+                liveTextProgress = 1
+                book.lastProgress = 1
+                scheduleProgressSave()
+            }
             return
         }
         let scrolled = min(max(-minY, 0), scrollableHeight)
