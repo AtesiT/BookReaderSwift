@@ -1046,6 +1046,7 @@ struct ContentView: View {
     }
 
     private func deleteBookmark(_ bookmark: Bookmark) {
+        guard !bookmark.isDeleted else { return }
         modelContext.delete(bookmark)
         do {
             try modelContext.save()
@@ -1055,9 +1056,13 @@ struct ContentView: View {
     }
 
     private func deleteBook(_ book: Book) {
+        guard !book.isDeleted else { return }
         if currentBook?.persistentModelID == book.persistentModelID {
             currentBook = nil
             lastMarkedBookID = nil
+        }
+        if renamingBook?.persistentModelID == book.persistentModelID {
+            renamingBook = nil
         }
         for bookmark in book.bookmarks {
             modelContext.delete(bookmark)
@@ -1074,6 +1079,7 @@ struct ContentView: View {
     }
 
     private func renameBook(_ book: Book, to newTitle: String) {
+        guard !book.isDeleted else { return }
         let trimmed = newTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         book.title = trimmed
