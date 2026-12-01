@@ -1706,12 +1706,18 @@ struct ReaderView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 16) {
                     ForEach(Array(paragraphs.enumerated()), id: \.offset) { index, paragraph in
-                        Text(highlightedText(for: paragraph, paragraphIndex: index))
-                            .font(currentFont.font(size: fontSize))
-                            .foregroundStyle(currentTheme.textColor)
-                            .textSelection(.enabled)
-                            .id(index)
-                            .padding(.horizontal)
+                        Group {
+                            if isSearchActive, !searchText.isEmpty, let matchIndices = matchesByParagraph[index], !matchIndices.isEmpty {
+                                Text(highlightedText(for: paragraph, paragraphIndex: index))
+                            } else {
+                                Text(paragraph)
+                            }
+                        }
+                        .font(currentFont.font(size: fontSize))
+                        .foregroundStyle(currentTheme.textColor)
+                        .textSelection(.enabled)
+                        .id(index)
+                        .padding(.horizontal)
                     }
                 }
                 .padding(.vertical, 24)
