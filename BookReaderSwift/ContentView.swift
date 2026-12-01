@@ -1988,7 +1988,12 @@ struct ReaderView: View {
         guard searchMatches.indices.contains(currentMatchIndex) else { return }
         let paragraphIndex = searchMatches[currentMatchIndex].paragraphIndex
         withAnimation {
-            scrollProxy?.scrollTo(paragraphIndex, anchor: .center)
+            scrollProxy?.scrollTo(paragraphIndex, anchor: .top)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            withAnimation {
+                self.scrollProxy?.scrollTo(paragraphIndex, anchor: .center)
+            }
         }
     }
 
