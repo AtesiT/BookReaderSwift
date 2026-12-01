@@ -2219,11 +2219,8 @@ struct PDFKitView: NSViewRepresentable {
 
             if abs(newProgress - lastReportedProgress) > 0.001 {
                 lastReportedProgress = newProgress
-                let parent = self.parent
-                DispatchQueue.main.async {
-                    parent.currentPageIndex = pageIndex
-                    parent.progress = newProgress
-                }
+                self.parent.currentPageIndex = pageIndex
+                self.parent.progress = newProgress
             }
         }
 
