@@ -1584,15 +1584,9 @@ struct ReaderView: View {
         .onChange(of: currentMatchIndex) { _, _ in
             scrollToCurrentMatch()
         }
-        .onChange(of: pdfProgress) { _, newValue in
-            guard book.format == .pdf else { return }
-            book.lastProgress = newValue
-            scheduleProgressSave()
-        }
         .onChange(of: pdfPageIndex) { _, newValue in
             guard book.format == .pdf else { return }
             book.lastPageIndex = newValue
-            scheduleProgressSave()
         }
         .onReceive(NotificationCenter.default.publisher(for: .focusSearchRequested)) { _ in
             guard book.format != .pdf else { return }
@@ -1663,6 +1657,11 @@ struct ReaderView: View {
         .onDisappear {
             searchTask?.cancel()
             progressSaveTask?.cancel()
+            if book.format == .pdf {
+                book.lastProgress = pdfProgress
+            } else {
+                book.lastProgress = liveTextProgress
+            }
             saveProgress()
         }
     }
@@ -1860,9 +1859,8 @@ struct ReaderView: View {
         guard viewportHeight > 0, contentHeight > 0 else { return }
         let scrollableHeight = contentHeight - viewportHeight
         if scrollableHeight <= 1 {
-            if paragraphs.count <= 3, book.lastProgress < 1 {
+            if paragraphs.count <= 3, liveTextProgress < 1 {
                 liveTextProgress = 1
-                book.lastProgress = 1
                 scheduleProgressSave()
             }
             return
@@ -1870,7 +1868,6 @@ struct ReaderView: View {
         let scrolled = min(max(-minY, 0), scrollableHeight)
         let progress = min(max(Double(scrolled / scrollableHeight), 0), 1)
         liveTextProgress = progress
-        book.lastProgress = progress
         scheduleProgressSave()
     }
 
@@ -1880,6 +1877,11 @@ struct ReaderView: View {
             try? await Task.sleep(nanoseconds: 800_000_000)
             guard !Task.isCancelled else { return }
             await MainActor.run {
+                if book.format == .pdf {
+                    book.lastProgress = pdfProgress
+                } else {
+                    book.lastProgress = liveTextProgress
+                }
                 saveProgress()
             }
         }
