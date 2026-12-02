@@ -1926,33 +1926,27 @@ struct ReaderView: View {
         let query = searchText
         let currentParagraphs = paragraphs
         let isPDF = book.format == .pdf
-
+        
         guard !query.isEmpty, !isPDF else {
             searchMatches = []
             matchesByParagraph = [:]
             currentMatchIndex = 0
             return
         }
-
-        searchTask = Task.detached(priority: .userInitiated) {
+        
+        searchTask = Task(priority: .userInitiated) {
             if !immediate {
                 try? await Task.sleep(nanoseconds: 150_000_000)
                 guard !Task.isCancelled else { return }
             }
-
             var matches: [SearchMatch] = []
             var grouped: [Int: [Int]] = [:]
-
             for (index, paragraph) in currentParagraphs.enumerated() {
                 if Task.isCancelled { return }
                 var searchStart = paragraph.startIndex
                 while searchStart < paragraph.endIndex {
                     if Task.isCancelled { return }
-                    guard let range = paragraph.range(
-                        of: query,
-                        options: .caseInsensitive,
-                        range: searchStart..<paragraph.endIndex
-                    ) else { break }
+                    guard let range = paragraph.range(of: query, options: .caseInsensitive, range: searchStart..<paragraph.endIndex) else { break }
                     if range.isEmpty || range.lowerBound == range.upperBound {
                         searchStart = paragraph.index(after: range.upperBound)
                         continue
@@ -1967,7 +1961,6 @@ struct ReaderView: View {
                     searchStart = range.upperBound
                 }
             }
-
             guard !Task.isCancelled else { return }
             await MainActor.run {
                 guard self.searchText == query else { return }
