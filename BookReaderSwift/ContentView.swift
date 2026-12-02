@@ -1091,6 +1091,7 @@ struct ContentView: View {
     }
 
     private func markBookOpened(_ book: Book) {
+        guard !book.isDeleted else { return }
         if lastMarkedBookID == book.persistentModelID,
            let session = book.readingSession,
            Date().timeIntervalSince(session.lastOpened) < 5 {
