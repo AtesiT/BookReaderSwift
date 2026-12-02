@@ -1412,7 +1412,8 @@ struct ReaderToolbarContent: View {
                         }
 
                     if matchCount > 0 {
-                        Text("\(currentMatchIndex + 1)/\(matchCount)")
+                        let displayIndex = min(currentMatchIndex + 1, matchCount)
+                        Text("\(displayIndex)/\(matchCount)")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
