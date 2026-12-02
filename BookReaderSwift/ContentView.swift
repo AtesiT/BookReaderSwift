@@ -1509,6 +1509,7 @@ struct ReaderView: View {
     @State private var scrollProxy: ScrollViewProxy?
     @State private var viewportHeight: CGFloat = 0
     @State private var liveTextProgress: Double = 0
+    @State private var lastStableContentHeight: CGFloat = 0
 
     @FocusState private var isBookmarkFieldFocused: Bool
 
@@ -1858,6 +1859,12 @@ struct ReaderView: View {
     private func updateProgress(minY: CGFloat, contentHeight: CGFloat) {
         guard !isRestoringTextPosition, !paragraphs.isEmpty else { return }
         guard viewportHeight > 0, contentHeight > 0 else { return }
+
+        if abs(contentHeight - lastStableContentHeight) > 1 {
+            lastStableContentHeight = contentHeight
+            return
+        }
+
         let scrollableHeight = contentHeight - viewportHeight
         if scrollableHeight <= 1 {
             if paragraphs.count <= 3, liveTextProgress < 1 {
