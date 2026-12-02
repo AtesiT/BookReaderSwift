@@ -2112,8 +2112,14 @@ struct PDFKitView: NSViewRepresentable {
         }
 
         private func attachScrollObserver(to pdfView: PDFView) {
-            guard let clipView = pdfView.documentView?.enclosingScrollView?.contentView,
-                  clipView !== observedClipView else { return }
+            guard let clipView = pdfView.documentView?.enclosingScrollView?.contentView else {
+                DispatchQueue.main.async { [weak self, weak pdfView] in
+                    guard let self, let pdfView else { return }
+                    self.attachScrollObserver(to: pdfView)
+                }
+                return
+            }
+            guard clipView !== observedClipView else { return }
 
             if let old = observedClipView {
                 NotificationCenter.default.removeObserver(
