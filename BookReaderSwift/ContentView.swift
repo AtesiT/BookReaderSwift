@@ -1911,12 +1911,8 @@ struct ReaderView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
             attemptScroll(remainingAttempts: 3)
         }
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-            isRestoringTextPosition = false
-        }
     }
-    
+
     private func saveProgress() {
         do {
             try modelContext.save()
