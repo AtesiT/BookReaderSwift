@@ -2262,10 +2262,10 @@ struct PDFKitView: NSViewRepresentable {
 
             lastReportedProgress = progress
 
-            DispatchQueue.main.async { [weak self] in
+            let parent = self.parent
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
                 guard let self else { return }
                 self.isRestoring = false
-                let parent = self.parent
                 if parent.progress != progress {
                     parent.progress = progress
                 }
