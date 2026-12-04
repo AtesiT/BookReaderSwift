@@ -753,11 +753,10 @@ struct ContentView: View {
         case .recentlyAdded:
             return books.sorted { $0.importedAt > $1.importedAt }
         case .recentlyOpened:
-            return books.sorted {
-                let lhs = $0.lastOpenedDate ?? .distantPast
-                let rhs = $1.lastOpenedDate ?? .distantPast
-                return lhs > rhs
-            }
+            return books
+                .map { ($0, $0.lastOpenedDate ?? .distantPast) }
+                .sorted { $0.1 > $1.1 }
+                .map { $0.0 }
         }
     }
 
