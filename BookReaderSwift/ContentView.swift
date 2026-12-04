@@ -2016,7 +2016,6 @@ struct ReaderView: View {
 
     private func addBookmark() {
         let label = newBookmarkLabel.trimmingCharacters(in: .whitespacesAndNewlines)
-        let finalLabel = label.isEmpty ? "Закладка \(book.bookmarks.count + 1)" : label
         let progress: Double
         switch book.format {
         case .pdf:
@@ -2024,6 +2023,14 @@ struct ReaderView: View {
         default:
             progress = liveTextProgress
         }
+        let tolerance = 0.001
+        let isDuplicate = book.bookmarks.contains { abs($0.progress - progress) < tolerance }
+        guard !isDuplicate else {
+            isAddingBookmark = false
+            newBookmarkLabel = ""
+            return
+        }
+        let finalLabel = label.isEmpty ? "Закладка \(book.bookmarks.count + 1)" : label
         let bookmark = Bookmark(label: finalLabel, progress: progress, book: book)
         modelContext.insert(bookmark)
         do {
