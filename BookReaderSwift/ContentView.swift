@@ -1591,7 +1591,7 @@ struct ReaderView: View {
             book.lastPageIndex = newValue
         }
         .onReceive(NotificationCenter.default.publisher(for: .focusSearchRequested)) { _ in
-            guard book.format != .pdf else { return }
+            guard book.format != .pdf, !isLoadingContent else { return }
             isSearchActive = true
             searchFocusTrigger += 1
         }
