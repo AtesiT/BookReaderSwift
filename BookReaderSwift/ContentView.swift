@@ -827,6 +827,13 @@ struct ContentView: View {
                 markBookOpened(book)
             }
         }
+        .onChange(of: books.map(\.persistentModelID)) { _, newIDs in
+            guard let book = currentBook else { return }
+            if !newIDs.contains(book.persistentModelID) {
+                currentBook = nil
+                lastMarkedBookID = nil
+            }
+        }
     }
 
     @ViewBuilder
