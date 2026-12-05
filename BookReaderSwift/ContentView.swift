@@ -1567,7 +1567,7 @@ struct ReaderView: View {
                 matchCount: searchMatches.count,
                 currentMatchIndex: $currentMatchIndex,
                 searchFocusTrigger: searchFocusTrigger,
-                isBookmarkDisabled: isLoadingContent,
+                isBookmarkDisabled: isLoadingContent || (book.format == .pdf && pdfDocument == nil),
                 onClose: onClose,
                 onAddBookmark: { isAddingBookmark = true }
             )
