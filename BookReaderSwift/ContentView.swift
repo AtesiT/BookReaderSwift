@@ -2236,7 +2236,8 @@ struct PDFKitView: NSViewRepresentable {
                     CGPoint(x: pdfView.bounds.maxX, y: pdfView.bounds.minY),
                     to: currentPage
                 )
-                if visibleBottomInPage.y <= pageBounds.minY + 1 {
+                let clampedBottom = min(max(visibleBottomInPage.y, pageBounds.minY), pageBounds.maxY)
+                if clampedBottom <= pageBounds.minY + 1 {
                     newProgress = 1
                 }
             }
