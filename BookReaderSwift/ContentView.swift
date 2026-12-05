@@ -2223,7 +2223,8 @@ struct PDFKitView: NSViewRepresentable {
                     CGPoint(x: pdfView.bounds.minX, y: pdfView.bounds.maxY),
                     to: currentPage
                 )
-                let distanceFromTop = pageBounds.maxY - visibleTopInPage.y
+                let clampedTop = min(max(visibleTopInPage.y, pageBounds.minY), pageBounds.maxY)
+                let distanceFromTop = pageBounds.maxY - clampedTop
                 fractionWithinPage = min(max(Double(distanceFromTop / pageHeight), 0), 1)
             }
 
