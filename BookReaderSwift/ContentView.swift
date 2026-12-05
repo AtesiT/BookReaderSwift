@@ -1069,6 +1069,7 @@ struct ContentView: View {
         }
         if renamingBook?.persistentModelID == book.persistentModelID {
             renamingBook = nil
+            renameText = ""
         }
         for bookmark in book.bookmarks {
             modelContext.delete(bookmark)
