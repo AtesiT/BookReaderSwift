@@ -2146,13 +2146,11 @@ struct PDFKitView: NSViewRepresentable {
             }
             guard clipView !== observedClipView else { return }
 
-            if let old = observedClipView {
-                NotificationCenter.default.removeObserver(
-                    self,
-                    name: NSView.boundsDidChangeNotification,
-                    object: old
-                )
-            }
+            NotificationCenter.default.removeObserver(
+                self,
+                name: NSView.boundsDidChangeNotification,
+                object: nil
+            )
 
             observedClipView = clipView
             clipView.postsBoundsChangedNotifications = true
