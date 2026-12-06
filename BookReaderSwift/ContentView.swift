@@ -1287,9 +1287,12 @@ struct BookmarksSectionView: View {
     var onDelete: (Bookmark) -> Void
 
     var body: some View {
-        if !book.bookmarks.isEmpty {
+        let activeBookmarks = book.bookmarks
+            .filter { !$0.isDeleted }
+            .sorted(by: { $0.createdAt < $1.createdAt })
+        if !activeBookmarks.isEmpty {
             Section("Закладки — \(book.title)") {
-                ForEach(book.bookmarks.sorted(by: { $0.createdAt < $1.createdAt })) { bookmark in
+                ForEach(activeBookmarks) { bookmark in
                     BookmarkRow(bookmark: bookmark)
                         .contentShape(Rectangle())
                         .onTapGesture {
