@@ -797,9 +797,10 @@ struct ContentView: View {
             TextField("Название", text: $renameText)
             Button("Сохранить") {
                 if let book = renamingBook {
-                    renameBook(book, to: renameText)
+                    if renameBook(book, to: renameText) {
+                        renamingBook = nil
+                    }
                 }
-                renamingBook = nil
             }
             .disabled(renameText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             Button("Отмена", role: .cancel) { renamingBook = nil }
@@ -1085,15 +1086,18 @@ struct ContentView: View {
         }
     }
 
-    private func renameBook(_ book: Book, to newTitle: String) {
-        guard !book.isDeleted else { return }
+    @discardableResult
+    private func renameBook(_ book: Book, to newTitle: String) -> Bool {
+        guard !book.isDeleted else { return false }
         let trimmed = newTitle.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
+        guard !trimmed.isEmpty else { return false }
         book.title = trimmed
         do {
             try modelContext.save()
+            return true
         } catch {
             errorMessage = "Не удалось переименовать книгу: \(error.localizedDescription)"
+            return false
         }
     }
 
