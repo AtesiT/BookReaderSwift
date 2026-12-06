@@ -1521,6 +1521,7 @@ struct ReaderView: View {
     @State private var viewportHeight: CGFloat = 0
     @State private var liveTextProgress: Double = 0
     @State private var lastStableContentHeight: CGFloat = 0
+    @State private var restoreResetTask: Task<Void, Never>?
 
     @FocusState private var isBookmarkFieldFocused: Bool
 
@@ -1635,11 +1636,12 @@ struct ReaderView: View {
                 return
             }
             guard !paragraphs.isEmpty else { return }
+            restoreResetTask?.cancel()
             isRestoringTextPosition = true
             let index = min(max(Int(Double(paragraphs.count) * progress), 0), paragraphs.count - 1)
 
             func attemptScroll(remainingAttempts: Int) {
-                guard remainingAttempts > 0 else { return }
+                guard remainingAttempts > 0, !Task.isCancelled else { return }
                 scrollProxy?.scrollTo(index, anchor: .top)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
                     attemptScroll(remainingAttempts: remainingAttempts - 1)
@@ -1650,8 +1652,12 @@ struct ReaderView: View {
                 attemptScroll(remainingAttempts: 3)
             }
 
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                isRestoringTextPosition = false
+            restoreResetTask = Task {
+                try? await Task.sleep(nanoseconds: 600_000_000)
+                guard !Task.isCancelled else { return }
+                await MainActor.run {
+                    isRestoringTextPosition = false
+                }
             }
         }
         .sheet(isPresented: $isAddingBookmark) {
@@ -1911,6 +1917,7 @@ struct ReaderView: View {
             isRestoringTextPosition = false
             return
         }
+        restoreResetTask?.cancel()
         isRestoringTextPosition = true
         liveTextProgress = book.lastProgress
         let index = min(Int(Double(paragraphs.count) * book.lastProgress), paragraphs.count - 1)
@@ -1928,6 +1935,14 @@ struct ReaderView: View {
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
             attemptScroll(remainingAttempts: 3)
+        }
+
+        restoreResetTask = Task {
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            guard !Task.isCancelled else { return }
+            await MainActor.run {
+                isRestoringTextPosition = false
+            }
         }
     }
 
