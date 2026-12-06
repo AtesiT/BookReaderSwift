@@ -1022,7 +1022,7 @@ struct ContentView: View {
                     return
                 }
                 let title = parsed.title ?? url.deletingPathExtension().lastPathComponent
-                let book = Book(title: title, author: parsed.author, format: .epub, content: parsed.content, epubData: data)
+                let book = Book(title: title, author: parsed.author, format: .epub, content: parsed.content)
                 context.insert(book)
                 do {
                     try context.save()
@@ -1107,6 +1107,9 @@ struct ContentView: View {
         lastMarkedBookID = book.persistentModelID
 
         if let session = book.readingSession {
+            if session.book?.persistentModelID != book.persistentModelID {
+                session.book = book
+            }
             session.lastOpened = .now
             session.openCount += 1
         } else {
