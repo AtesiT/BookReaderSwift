@@ -2245,7 +2245,8 @@ struct PDFKitView: NSViewRepresentable {
                   let pdfView = pdfView,
                   let document = pdfView.document,
                   document.pageCount > 0,
-                  let currentPage = pdfView.currentPage else { return }
+                  let currentPage = pdfView.currentPage,
+                  currentPage.document === document else { return }
 
             let pageIndex = document.index(for: currentPage)
             let pageBounds = currentPage.bounds(for: pdfView.displayBox)
