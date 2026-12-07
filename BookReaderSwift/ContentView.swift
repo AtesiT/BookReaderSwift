@@ -812,7 +812,10 @@ struct ContentView: View {
         }
         .onAppear {
             showStartupMessageIfNeeded()
-            if let book = currentBook {
+            if let book = currentBook, book.isDeleted {
+                currentBook = nil
+                lastMarkedBookID = nil
+            } else if let book = currentBook {
                 markBookOpened(book)
             }
         }
