@@ -1931,6 +1931,7 @@ struct ReaderView: View {
         isRestoringTextPosition = true
         liveTextProgress = book.lastProgress
         let index = min(Int(Double(paragraphs.count) * book.lastProgress), paragraphs.count - 1)
+        let attempts = index > paragraphs.count / 2 ? 6 : 3
 
         func attemptScroll(remainingAttempts: Int) {
             guard remainingAttempts > 0 else {
@@ -1944,11 +1945,11 @@ struct ReaderView: View {
         }
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-            attemptScroll(remainingAttempts: 3)
+            attemptScroll(remainingAttempts: attempts)
         }
 
         restoreResetTask = Task {
-            try? await Task.sleep(nanoseconds: 600_000_000)
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
             guard !Task.isCancelled else { return }
             await MainActor.run {
                 isRestoringTextPosition = false
