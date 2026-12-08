@@ -2202,12 +2202,14 @@ struct PDFKitView: NSViewRepresentable {
                   pdfView.bounds.height > 0 else { return }
 
             isRestoreScheduled = true
+            let expectedDocument = pdfView.document
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
                 self.isRestoreScheduled = false
 
                 guard let progress = self.pendingRestoreProgress,
                       let pdfView = self.pdfView,
+                      pdfView.document === expectedDocument,
                       let document = pdfView.document else { return }
 
                 self.pendingRestoreProgress = nil
