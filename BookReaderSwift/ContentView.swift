@@ -953,7 +953,6 @@ struct ContentView: View {
         Task { @MainActor in
             defer {
                 if needsSecurityScope { url.stopAccessingSecurityScopedResource() }
-                isProcessingImport = false
             }
             do {
                 let data = try await Task.detached(priority: .userInitiated) {
@@ -964,11 +963,14 @@ struct ContentView: View {
                 context.insert(book)
                 do {
                     try context.save()
+                    isProcessingImport = false
                     currentBook = book
                 } catch {
+                    isProcessingImport = false
                     errorMessage = "Не удалось сохранить PDF: \(error.localizedDescription)"
                 }
             } catch {
+                isProcessingImport = false
                 errorMessage = "Не удалось импортировать PDF: \(error.localizedDescription)"
             }
         }
