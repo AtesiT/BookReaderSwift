@@ -2251,7 +2251,10 @@ struct PDFKitView: NSViewRepresentable {
                   let document = pdfView.document,
                   let progress = notification.userInfo?["progress"] as? Double else { return }
             pendingRestoreProgress = nil
-            restoreProgress(progress, in: pdfView, document: document)
+            DispatchQueue.main.async { [weak self] in
+                guard let self, let pdfView = self.pdfView, let document = pdfView.document else { return }
+                self.restoreProgress(progress, in: pdfView, document: document)
+            }
         }
 
         private func updateProgress() {
