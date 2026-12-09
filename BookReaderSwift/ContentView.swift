@@ -2019,8 +2019,14 @@ struct ReaderView: View {
                 self.searchMatches = matches
                 self.matchesByParagraph = grouped
                 self.currentMatchIndex = 0
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-                    self.scrollToCurrentMatch()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    if self.scrollProxy != nil {
+                        self.scrollToCurrentMatch()
+                    } else {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                            self.scrollToCurrentMatch()
+                        }
+                    }
                 }
             }
         }
