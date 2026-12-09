@@ -1688,11 +1688,7 @@ struct ReaderView: View {
         .onDisappear {
             searchTask?.cancel()
             progressSaveTask?.cancel()
-            if book.format == .pdf {
-                book.lastProgress = pdfProgress
-            } else {
-                book.lastProgress = liveTextProgress
-            }
+            restoreResetTask?.cancel()
             saveProgress()
         }
     }
