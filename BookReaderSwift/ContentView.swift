@@ -1534,7 +1534,7 @@ struct ReaderView: View {
     @State private var liveTextProgress: Double = 0
     @State private var lastStableContentHeight: CGFloat = 0
     @State private var restoreResetTask: Task<Void, Never>?
-
+    @State private var lastSavedAt: Date = .distantPast
     @FocusState private var isBookmarkFieldFocused: Bool
 
     private struct ReaderTaskID: Equatable {
@@ -1909,11 +1909,22 @@ struct ReaderView: View {
     }
 
     private func scheduleProgressSave() {
+        let now = Date()
+        if now.timeIntervalSince(lastSavedAt) > 5 {
+            lastSavedAt = now
+            if book.format == .pdf {
+                book.lastProgress = pdfProgress
+            } else {
+                book.lastProgress = liveTextProgress
+            }
+            saveProgress()
+        }
         progressSaveTask?.cancel()
         progressSaveTask = Task {
             try? await Task.sleep(nanoseconds: 800_000_000)
             guard !Task.isCancelled else { return }
             await MainActor.run {
+                lastSavedAt = Date()
                 if book.format == .pdf {
                     book.lastProgress = pdfProgress
                 } else {
