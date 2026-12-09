@@ -1069,14 +1069,6 @@ struct ContentView: View {
 
     private func deleteBook(_ book: Book) {
         guard !book.isDeleted else { return }
-        if currentBook?.persistentModelID == book.persistentModelID {
-            currentBook = nil
-            lastMarkedBookID = nil
-        }
-        if renamingBook?.persistentModelID == book.persistentModelID {
-            renamingBook = nil
-            renameText = ""
-        }
         for bookmark in book.bookmarks {
             modelContext.delete(bookmark)
         }
@@ -1086,6 +1078,14 @@ struct ContentView: View {
         modelContext.delete(book)
         do {
             try modelContext.save()
+            if currentBook?.persistentModelID == book.persistentModelID {
+                currentBook = nil
+                lastMarkedBookID = nil
+            }
+            if renamingBook?.persistentModelID == book.persistentModelID {
+                renamingBook = nil
+                renameText = ""
+            }
         } catch {
             errorMessage = "Не удалось удалить книгу: \(error.localizedDescription)"
         }
