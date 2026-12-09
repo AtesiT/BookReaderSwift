@@ -1836,11 +1836,10 @@ struct ReaderView: View {
             }.value
             guard !Task.isCancelled else { return }
             await MainActor.run {
-                guard book.persistentModelID == loadedBookID else { return }
                 self.paragraphs = computedParagraphs
                 self.totalContentLength = content.count
                 self.liveTextProgress = book.lastProgress
-                self.isRestoringTextPosition = book.lastProgress > 0 && !computedParagraphs.isEmpty
+                self.isRestoringTextPosition = false
                 self.isLoadingContent = false
                 if !self.searchText.isEmpty {
                     self.scheduleSearchRecompute(immediate: true)
