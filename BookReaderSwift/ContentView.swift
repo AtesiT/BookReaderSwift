@@ -193,37 +193,37 @@ struct ZipArchive {
         let uncompressedSize: UInt32
         let localHeaderOffset: UInt32
     }
-
+    
     private let data: Data
     let entries: [Entry]
-
+    
     init?(data: Data) {
         self.data = data
         guard let entries = ZipArchive.parseCentralDirectory(data: data) else { return nil }
         self.entries = entries
     }
-
+    
     private static func parseCentralDirectory(data: Data) -> [Entry]? {
         guard let eocdOffset = findEndOfCentralDirectory(in: data) else { return nil }
         guard eocdOffset + 22 <= data.count else { return nil }
-
+        
         let entryCount = data.readUInt16(at: eocdOffset + 10)
         let centralDirectorySize = data.readUInt32(at: eocdOffset + 12)
         let centralDirectoryOffset = data.readUInt32(at: eocdOffset + 16)
-
+        
         guard centralDirectoryOffset != 0xFFFFFFFF, entryCount != 0xFFFF else {
             return nil
         }
-
+        
         var entries: [Entry] = []
         var offset = Int(centralDirectoryOffset)
         let endOffset = offset + Int(centralDirectorySize)
-
+        
         for _ in 0..<entryCount {
             guard offset + 46 <= data.count, offset + 46 <= endOffset else { break }
             let signature = data.readUInt32(at: offset)
             guard signature == 0x02014b50 else { break }
-
+            
             let compressionMethod = data.readUInt16(at: offset + 10)
             let compressedSize = data.readUInt32(at: offset + 20)
             let uncompressedSize = data.readUInt32(at: offset + 24)
@@ -231,15 +231,15 @@ struct ZipArchive {
             let extraLength = Int(data.readUInt16(at: offset + 30))
             let commentLength = Int(data.readUInt16(at: offset + 32))
             let localHeaderOffset = data.readUInt32(at: offset + 42)
-
+            
             let nameStart = offset + 46
             guard nameStart + nameLength <= data.count else { break }
             let nameData = data.subdata(in: nameStart..<nameStart + nameLength)
             let name = String(data: nameData, encoding: .utf8)
-                ?? String(data: nameData, encoding: .windowsCP1251)
-                ?? String(data: nameData, encoding: .isoLatin1)
-                ?? ""
-
+            ?? String(data: nameData, encoding: .windowsCP1251)
+            ?? String(data: nameData, encoding: .isoLatin1)
+            ?? ""
+            
             entries.append(Entry(
                 name: name,
                 compressionMethod: compressionMethod,
@@ -247,13 +247,13 @@ struct ZipArchive {
                 uncompressedSize: uncompressedSize,
                 localHeaderOffset: localHeaderOffset
             ))
-
+            
             offset = nameStart + nameLength + extraLength + commentLength
         }
-
+        
         return entries
     }
-
+    
     private static func findEndOfCentralDirectory(in data: Data) -> Int? {
         guard data.count >= 22 else { return nil }
         let searchRange = max(0, data.count - 65557)
@@ -266,19 +266,19 @@ struct ZipArchive {
         }
         return nil
     }
-
+    
     func contents(of entry: Entry) -> Data? {
         let offset = Int(entry.localHeaderOffset)
         guard offset + 30 <= data.count else { return nil }
         guard data.readUInt32(at: offset) == 0x04034b50 else { return nil }
-
+        
         let nameLength = Int(data.readUInt16(at: offset + 26))
         let extraLength = Int(data.readUInt16(at: offset + 28))
         let dataStart = offset + 30 + nameLength + extraLength
         guard dataStart + Int(entry.compressedSize) <= data.count else { return nil }
-
+        
         let compressedData = data.subdata(in: dataStart..<dataStart + Int(entry.compressedSize))
-
+        
         switch entry.compressionMethod {
         case 0:
             return compressedData
@@ -288,9 +288,10 @@ struct ZipArchive {
             return nil
         }
     }
-
+    
     private static func inflate(_ data: Data, expectedSize: Int) -> Data? {
-        guard expectedSize > 0 else { return Data() }
+        let maxSize = 100 * 1024 * 1024
+        guard expectedSize > 0, expectedSize <= maxSize else { return nil }
         var destBuffer = [UInt8](repeating: 0, count: expectedSize)
         let result = data.withUnsafeBytes { (srcPtr: UnsafeRawBufferPointer) -> Int in
             guard let srcBase = srcPtr.bindMemory(to: UInt8.self).baseAddress else { return 0 }
