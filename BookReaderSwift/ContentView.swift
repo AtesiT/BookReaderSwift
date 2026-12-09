@@ -693,12 +693,15 @@ enum TextDecoding {
             return string
         }
 
-        if data.count >= 2 && data.count % 2 == 0 && data.contains(0) {
-            if let string = String(data: data, encoding: .utf16LittleEndian) {
-                return string
-            }
-            if let string = String(data: data, encoding: .utf16BigEndian) {
-                return string
+        if data.count >= 2 && data.count % 2 == 0 {
+            let zeroCount = data.reduce(0) { $0 + ($1 == 0 ? 1 : 0) }
+            if zeroCount > data.count / 4 {
+                if let string = String(data: data, encoding: .utf16LittleEndian) {
+                    return string
+                }
+                if let string = String(data: data, encoding: .utf16BigEndian) {
+                    return string
+                }
             }
         }
 
