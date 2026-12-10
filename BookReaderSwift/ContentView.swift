@@ -1971,10 +1971,20 @@ struct ReaderView: View {
     }
 
     private func saveProgress() {
-        do {
-            try modelContext.save()
-        } catch {
-            print("Не удалось сохранить прогресс чтения: \(error.localizedDescription)")
+        let context = modelContext
+        let progress = book.lastProgress
+        let pageIndex = book.lastPageIndex
+        let bookID = book.persistentModelID
+        Task.detached(priority: .utility) {
+            let backgroundContext = ModelContext(context.container)
+            guard let book = backgroundContext.model(for: bookID) as? Book else { return }
+            book.lastProgress = progress
+            book.lastPageIndex = pageIndex
+            do {
+                try backgroundContext.save()
+            } catch {
+                print("Не удалось сохранить прогресс чтения: \(error.localizedDescription)")
+            }
         }
     }
 
