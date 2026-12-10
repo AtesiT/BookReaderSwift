@@ -1823,10 +1823,10 @@ struct ReaderView: View {
             }.value
             guard !Task.isCancelled else { return }
             await MainActor.run {
-                guard book.persistentModelID == loadedBookID else { return }
                 self.pdfDocument = document
                 self.pdfProgress = book.lastProgress
                 self.pdfPageIndex = book.lastPageIndex
+                self.lastSavedAt = Date()
                 self.isLoadingContent = false
             }
         default:
@@ -1840,6 +1840,7 @@ struct ReaderView: View {
                 self.totalContentLength = content.count
                 self.liveTextProgress = book.lastProgress
                 self.isRestoringTextPosition = false
+                self.lastSavedAt = Date()
                 self.isLoadingContent = false
                 if !self.searchText.isEmpty {
                     self.scheduleSearchRecompute(immediate: true)
