@@ -260,7 +260,10 @@ struct ZipArchive {
         var i = data.count - 22
         while i >= searchRange {
             if data.readUInt32(at: i) == 0x06054b50 {
-                return i
+                let commentLength = Int(data.readUInt16(at: i + 20))
+                if i + 22 + commentLength <= data.count {
+                    return i
+                }
             }
             i -= 1
         }
