@@ -211,7 +211,9 @@ struct ZipArchive {
         let centralDirectorySize = data.readUInt32(at: eocdOffset + 12)
         let centralDirectoryOffset = data.readUInt32(at: eocdOffset + 16)
         
-        guard centralDirectoryOffset != 0xFFFFFFFF, entryCount != 0xFFFF else {
+        guard centralDirectoryOffset != 0xFFFFFFFF,
+              entryCount != 0xFFFF,
+              centralDirectorySize != 0xFFFFFFFF else {
             return nil
         }
         
