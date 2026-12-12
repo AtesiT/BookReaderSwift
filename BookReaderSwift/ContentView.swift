@@ -509,7 +509,8 @@ struct EPUBParser {
         }
         let rawValue = nsString.substring(with: match.range(at: 1))
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        let decoded = decodeEntities(rawValue)
+        let withoutTags = rawValue.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
+        let decoded = decodeEntities(withoutTags).trimmingCharacters(in: .whitespacesAndNewlines)
         return decoded.isEmpty ? nil : decoded
     }
 
