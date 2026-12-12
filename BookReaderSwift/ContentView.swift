@@ -776,6 +776,19 @@ struct ContentView: View {
             set: { if !$0 { errorMessage = nil } }
         )
     }
+    
+    private var sidebarSelection: Binding<Book?> {
+        Binding(
+            get: { currentBook },
+            set: { newValue in
+                if let newValue, newValue.isDeleted {
+                    currentBook = nil
+                } else {
+                    currentBook = newValue
+                }
+            }
+        )
+    }
 
     var body: some View {
         NavigationSplitView {
@@ -873,7 +886,7 @@ struct ContentView: View {
 
             Divider()
 
-            List(selection: $currentBook) {
+            List(selection: sidebarSelection) {
                 LibrarySectionView(
                     books: sortedBooks,
                     currentBook: $currentBook,
