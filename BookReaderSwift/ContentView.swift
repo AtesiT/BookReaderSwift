@@ -1712,6 +1712,7 @@ struct ReaderView: View {
             searchTask?.cancel()
             progressSaveTask?.cancel()
             restoreResetTask?.cancel()
+            scrollProxy = nil
             saveProgress()
         }
     }
@@ -1966,11 +1967,8 @@ struct ReaderView: View {
         let attempts = index > paragraphs.count / 2 ? 6 : 3
 
         func attemptScroll(remainingAttempts: Int) {
-            guard remainingAttempts > 0 else {
-                isRestoringTextPosition = false
-                return
-            }
-            proxy.scrollTo(index, anchor: .top)
+            guard remainingAttempts > 0, isRestoringTextPosition else { return }
+            scrollProxy?.scrollTo(index, anchor: .top)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
                 attemptScroll(remainingAttempts: remainingAttempts - 1)
             }
