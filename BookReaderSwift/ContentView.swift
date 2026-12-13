@@ -1530,11 +1530,11 @@ struct ReaderView: View {
     @Environment(\.modelContext) private var modelContext
     @Bindable var book: Book
     var onClose: () -> Void
-
+    
     @AppStorage("readingTheme") private var themeRawValue: String = ReadingTheme.light.rawValue
     @AppStorage("readingFont") private var fontRawValue: String = ReadingFont.serif.rawValue
     @AppStorage("readingFontSize") private var storedFontSize: Double = 17
-
+    
     @State private var paragraphs: [String] = []
     @State private var totalContentLength: Int = 0
     @State private var searchText: String = ""
@@ -1559,49 +1559,49 @@ struct ReaderView: View {
     @State private var restoreResetTask: Task<Void, Never>?
     @State private var lastSavedAt: Date = .distantPast
     @FocusState private var isBookmarkFieldFocused: Bool
-
+    
     private struct ReaderTaskID: Equatable {
         let bookID: PersistentIdentifier
     }
-
+    
     private struct SearchMatch {
         let paragraphIndex: Int
         let range: Range<String.Index>
     }
-
+    
     private var currentTheme: ReadingTheme {
         ReadingTheme(rawValue: themeRawValue) ?? .light
     }
-
+    
     private var currentFont: ReadingFont {
         ReadingFont(rawValue: fontRawValue) ?? .serif
     }
-
+    
     private var fontSize: CGFloat {
         CGFloat(storedFontSize)
     }
-
+    
     private var themeBinding: Binding<ReadingTheme> {
         Binding(
             get: { currentTheme },
             set: { themeRawValue = $0.rawValue }
         )
     }
-
+    
     private var fontBinding: Binding<ReadingFont> {
         Binding(
             get: { currentFont },
             set: { fontRawValue = $0.rawValue }
         )
     }
-
+    
     private var fontSizeBinding: Binding<CGFloat> {
         Binding(
             get: { CGFloat(storedFontSize) },
             set: { storedFontSize = Double($0) }
         )
     }
-
+    
     var body: some View {
         VStack(spacing: 0) {
             ReaderToolbarContent(
@@ -1618,9 +1618,9 @@ struct ReaderView: View {
                 onClose: onClose,
                 onAddBookmark: { isAddingBookmark = true }
             )
-
+            
             Divider()
-
+            
             content
         }
         .background(currentTheme.backgroundColor)
@@ -1674,7 +1674,7 @@ struct ReaderView: View {
             restoreResetTask?.cancel()
             isRestoringTextPosition = true
             let index = min(max(Int(Double(paragraphs.count) * progress), 0), paragraphs.count - 1)
-
+            
             func attemptScroll(remainingAttempts: Int) {
                 guard remainingAttempts > 0, !Task.isCancelled else { return }
                 scrollProxy?.scrollTo(index, anchor: .top)
@@ -1682,11 +1682,11 @@ struct ReaderView: View {
                     attemptScroll(remainingAttempts: remainingAttempts - 1)
                 }
             }
-
+            
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
                 attemptScroll(remainingAttempts: 3)
             }
-
+            
             restoreResetTask = Task {
                 try? await Task.sleep(nanoseconds: 600_000_000)
                 guard !Task.isCancelled else { return }
@@ -1716,7 +1716,7 @@ struct ReaderView: View {
             saveProgress()
         }
     }
-
+    
     @ViewBuilder
     private var content: some View {
         switch book.format {
@@ -1750,7 +1750,7 @@ struct ReaderView: View {
             }
         }
     }
-
+    
     private var textReader: some View {
         ScrollViewReader { proxy in
             ScrollView {
@@ -1803,7 +1803,7 @@ struct ReaderView: View {
             }
         }
     }
-
+    
     private var addBookmarkSheet: some View {
         VStack(spacing: 16) {
             Text("Новая закладка")
@@ -1826,7 +1826,7 @@ struct ReaderView: View {
         .padding(20)
         .frame(width: 320)
     }
-
+    
     private func loadContent() async {
         isLoadingContent = true
         pdfDocument = nil
@@ -1868,17 +1868,17 @@ struct ReaderView: View {
             }
         }
     }
-
+    
     private static func splitParagraphs(from rawContent: String) -> [String] {
         let normalized = rawContent
             .replacingOccurrences(of: "\r\n", with: "\n")
             .replacingOccurrences(of: "\r", with: "\n")
-
+        
         let doubleNewlineChunks = normalized
             .components(separatedBy: "\n\n")
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
-
+        
         if doubleNewlineChunks.count <= 1, normalized.contains("\n") {
             let singleLineChunks = normalized
                 .components(separatedBy: "\n")
@@ -1888,7 +1888,7 @@ struct ReaderView: View {
                 return singleLineChunks
             }
         }
-
+        
         var result: [String] = []
         result.reserveCapacity(doubleNewlineChunks.count)
         for chunk in doubleNewlineChunks {
@@ -1904,16 +1904,16 @@ struct ReaderView: View {
         }
         return result
     }
-
+    
     private func updateProgress(minY: CGFloat, contentHeight: CGFloat) {
         guard !isRestoringTextPosition, !paragraphs.isEmpty else { return }
         guard viewportHeight > 0, contentHeight > 0 else { return }
-
+        
         if abs(contentHeight - lastStableContentHeight) > 1 {
             lastStableContentHeight = contentHeight
             return
         }
-
+        
         let scrollableHeight = contentHeight - viewportHeight
         if scrollableHeight <= 1 {
             if paragraphs.count <= 3, liveTextProgress < 1 {
@@ -1927,7 +1927,7 @@ struct ReaderView: View {
         liveTextProgress = progress
         scheduleProgressSave()
     }
-
+    
     private func scheduleProgressSave() {
         let now = Date()
         if now.timeIntervalSince(lastSavedAt) > 5 {
@@ -1954,7 +1954,7 @@ struct ReaderView: View {
             }
         }
     }
-
+    
     private func restoreTextPosition(proxy: ScrollViewProxy) {
         guard book.lastProgress > 0, !paragraphs.isEmpty else {
             isRestoringTextPosition = false
@@ -1965,7 +1965,7 @@ struct ReaderView: View {
         liveTextProgress = book.lastProgress
         let index = min(Int(Double(paragraphs.count) * book.lastProgress), paragraphs.count - 1)
         let attempts = index > paragraphs.count / 2 ? 6 : 3
-
+        
         func attemptScroll(remainingAttempts: Int) {
             guard remainingAttempts > 0, isRestoringTextPosition else { return }
             scrollProxy?.scrollTo(index, anchor: .top)
@@ -1973,11 +1973,11 @@ struct ReaderView: View {
                 attemptScroll(remainingAttempts: remainingAttempts - 1)
             }
         }
-
+        
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
             attemptScroll(remainingAttempts: attempts)
         }
-
+        
         restoreResetTask = Task {
             try? await Task.sleep(nanoseconds: 1_200_000_000)
             guard !Task.isCancelled else { return }
@@ -1986,7 +1986,7 @@ struct ReaderView: View {
             }
         }
     }
-
+    
     private func saveProgress() {
         let context = modelContext
         let progress = book.lastProgress
@@ -2004,7 +2004,7 @@ struct ReaderView: View {
             }
         }
     }
-
+    
     private func scheduleSearchRecompute(immediate: Bool = false) {
         searchTask?.cancel()
         let query = searchText
@@ -2063,7 +2063,7 @@ struct ReaderView: View {
             }
         }
     }
-
+    
     private func scrollToCurrentMatch() {
         guard searchMatches.indices.contains(currentMatchIndex) else { return }
         let paragraphIndex = searchMatches[currentMatchIndex].paragraphIndex
@@ -2076,7 +2076,7 @@ struct ReaderView: View {
             }
         }
     }
-
+    
     private func highlightedText(for paragraph: String, paragraphIndex: Int) -> AttributedString {
         guard isSearchActive,
               !searchText.isEmpty,
@@ -2084,7 +2084,7 @@ struct ReaderView: View {
               !matchIndices.isEmpty else {
             return AttributedString(paragraph)
         }
-
+        
         var attributed = AttributedString(paragraph)
         for matchIdx in matchIndices {
             guard searchMatches.indices.contains(matchIdx) else { continue }
@@ -2093,11 +2093,16 @@ struct ReaderView: View {
                 attributed[attrRange].backgroundColor = (matchIdx == currentMatchIndex) ? .orange : .yellow.opacity(0.5)
             }
         }
-
+        
         return attributed
     }
-
+    
     private func addBookmark() {
+        guard !book.isDeleted else {
+            isAddingBookmark = false
+            newBookmarkLabel = ""
+            return
+        }
         let label = newBookmarkLabel.trimmingCharacters(in: .whitespacesAndNewlines)
         let progress: Double
         switch book.format {
