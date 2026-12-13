@@ -305,7 +305,7 @@ struct ZipArchive {
                 return compression_decode_buffer(destBase, expectedSize, srcBase, data.count, nil, COMPRESSION_ZLIB)
             }
         }
-        guard result > 0 else { return nil }
+        guard result == expectedSize else { return nil }
         return Data(destBuffer[0..<result])
     }
 }
