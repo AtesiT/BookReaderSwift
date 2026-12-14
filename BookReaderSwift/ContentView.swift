@@ -989,6 +989,8 @@ struct ContentView: View {
                     isProcessingImport = false
                     currentBook = book
                 } catch {
+                    context.delete(book)
+                    try? context.save()
                     isProcessingImport = false
                     errorMessage = "Не удалось сохранить PDF: \(error.localizedDescription)"
                 }
