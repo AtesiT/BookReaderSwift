@@ -949,7 +949,11 @@ struct ContentView: View {
     private func handleImportResult(_ result: Result<[URL], Error>) {
         switch result {
         case .success(let urls):
-            guard let url = urls.first, !isProcessingImport else { return }
+            guard let url = urls.first else { return }
+            if isProcessingImport {
+                errorMessage = "Дождитесь завершения текущего импорта"
+                return
+            }
             importFile(at: url)
         case .failure(let error):
             errorMessage = "Не удалось выбрать файл: \(error.localizedDescription)"
