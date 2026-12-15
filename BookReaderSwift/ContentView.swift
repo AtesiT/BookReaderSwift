@@ -1719,7 +1719,14 @@ struct ReaderView: View {
             progressSaveTask?.cancel()
             restoreResetTask?.cancel()
             scrollProxy = nil
-            saveProgress()
+            if !book.isDeleted {
+                if book.format == .pdf {
+                    book.lastProgress = pdfProgress
+                } else {
+                    book.lastProgress = liveTextProgress
+                }
+                saveProgress()
+            }
         }
     }
     
