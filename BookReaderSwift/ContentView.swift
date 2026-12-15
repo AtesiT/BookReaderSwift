@@ -1856,6 +1856,7 @@ struct ReaderView: View {
             }.value
             guard !Task.isCancelled else { return }
             await MainActor.run {
+                guard book.persistentModelID == loadedBookID, !book.isDeleted else { return }
                 self.pdfDocument = document
                 self.pdfProgress = book.lastProgress
                 self.pdfPageIndex = book.lastPageIndex
@@ -1869,6 +1870,7 @@ struct ReaderView: View {
             }.value
             guard !Task.isCancelled else { return }
             await MainActor.run {
+                guard book.persistentModelID == loadedBookID, !book.isDeleted else { return }
                 self.paragraphs = computedParagraphs
                 self.totalContentLength = content.count
                 self.liveTextProgress = book.lastProgress
