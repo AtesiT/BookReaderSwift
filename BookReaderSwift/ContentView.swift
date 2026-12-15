@@ -736,6 +736,7 @@ struct ContentView: View {
     @State private var renamingBook: Book?
     @State private var renameText: String = ""
     @State private var lastMarkedBookID: PersistentIdentifier?
+    @State private var importTask: Task<Void, Never>?
 
     private var sortedBooks: [Book] {
         switch sortOrder {
@@ -860,6 +861,9 @@ struct ContentView: View {
                 lastMarkedBookID = nil
             }
         }
+        .onDisappear {
+            importTask?.cancel()
+        }
     }
 
     @ViewBuilder
@@ -976,7 +980,8 @@ struct ContentView: View {
         isProcessingImport = true
         let needsSecurityScope = url.startAccessingSecurityScopedResource()
         let context = modelContext
-        Task { @MainActor in
+        importTask?.cancel()
+        importTask = Task { @MainActor in
             defer {
                 if needsSecurityScope { url.stopAccessingSecurityScopedResource() }
             }
@@ -984,6 +989,14 @@ struct ContentView: View {
                 let data = try await Task.detached(priority: .userInitiated) {
                     try Data(contentsOf: url)
                 }.value
+                let isValid = await Task.detached(priority: .userInitiated) {
+                    PDFDocument(data: data) != nil
+                }.value
+                guard isValid else {
+                    isProcessingImport = false
+                    errorMessage = "Файл не является корректным PDF"
+                    return
+                }
                 let title = url.deletingPathExtension().lastPathComponent
                 let book = Book(title: title, format: .pdf, pdfData: data)
                 context.insert(book)
@@ -1003,7 +1016,7 @@ struct ContentView: View {
             }
         }
     }
-
+    
     private func importPlainText(at url: URL, isMarkdown: Bool) {
         isProcessingImport = true
         let needsSecurityScope = url.startAccessingSecurityScopedResource()
