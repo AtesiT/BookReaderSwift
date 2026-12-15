@@ -1072,9 +1072,15 @@ struct ContentView: View {
     }
 
     private func openBookmark(_ bookmark: Bookmark, in book: Book) {
+        guard !book.isDeleted else { return }
         let progress = min(max(bookmark.progress, 0), 1)
         book.lastProgress = progress
-        saveContext()
+        do {
+            try modelContext.save()
+        } catch {
+            errorMessage = "Не удалось сохранить прогресс: \(error.localizedDescription)"
+            return
+        }
         if currentBook?.persistentModelID == book.persistentModelID {
             NotificationCenter.default.post(
                 name: .jumpToProgressRequested,
