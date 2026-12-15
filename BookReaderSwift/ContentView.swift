@@ -2345,7 +2345,8 @@ struct PDFKitView: NSViewRepresentable {
                 lastReportedProgress = newProgress
                 let parent = self.parent
                 let capturedPageIndex = pageIndex
-                DispatchQueue.main.async {
+                DispatchQueue.main.async { [weak self] in
+                    guard let self, self.pdfView?.document === document else { return }
                     parent.currentPageIndex = capturedPageIndex
                     parent.progress = newProgress
                 }
