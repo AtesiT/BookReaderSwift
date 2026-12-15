@@ -820,10 +820,9 @@ struct ContentView: View {
             TextField("Название", text: $renameText)
             Button("Сохранить") {
                 if let book = renamingBook {
-                    if renameBook(book, to: renameText) {
-                        renamingBook = nil
-                    }
+                    renameBook(book, to: renameText)
                 }
+                renamingBook = nil
             }
             .disabled(renameText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             Button("Отмена", role: .cancel) { renamingBook = nil }
