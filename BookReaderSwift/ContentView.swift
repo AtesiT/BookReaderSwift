@@ -1021,28 +1021,41 @@ struct ContentView: View {
         isProcessingImport = true
         let needsSecurityScope = url.startAccessingSecurityScopedResource()
         let context = modelContext
-        Task { @MainActor in
+        importTask?.cancel()
+        importTask = Task { @MainActor in
             defer {
                 if needsSecurityScope { url.stopAccessingSecurityScopedResource() }
-                isProcessingImport = false
             }
             do {
                 let data = try await Task.detached(priority: .userInitiated) {
                     try Data(contentsOf: url)
                 }.value
+                guard !Task.isCancelled else {
+                    isProcessingImport = false
+                    return
+                }
                 let text = await Task.detached(priority: .userInitiated) {
                     TextDecoding.decodeTextFile(data)
                 }.value
+                guard !Task.isCancelled else {
+                    isProcessingImport = false
+                    return
+                }
                 let title = url.deletingPathExtension().lastPathComponent
                 let book = Book(title: title, format: isMarkdown ? .md : .txt, content: text)
                 context.insert(book)
                 do {
                     try context.save()
+                    isProcessingImport = false
                     currentBook = book
                 } catch {
+                    context.delete(book)
+                    try? context.save()
+                    isProcessingImport = false
                     errorMessage = "Не удалось сохранить файл: \(error.localizedDescription)"
                 }
             } catch {
+                isProcessingImport = false
                 errorMessage = "Не удалось импортировать файл: \(error.localizedDescription)"
             }
         }
