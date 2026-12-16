@@ -1750,7 +1750,6 @@ struct ReaderView: View {
             searchTask?.cancel()
             progressSaveTask?.cancel()
             restoreResetTask?.cancel()
-            scrollProxy = nil
             if !book.isDeleted {
                 if book.format == .pdf {
                     book.lastProgress = pdfProgress
@@ -1758,6 +1757,9 @@ struct ReaderView: View {
                     book.lastProgress = liveTextProgress
                 }
                 saveProgress()
+            }
+            Task { @MainActor in
+                scrollProxy = nil
             }
         }
     }
